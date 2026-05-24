@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jeans Elasticity Essay Interactive App</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --orange: #f97316;
+      --orange-soft: #ffedd5;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --line: #e2e8f0;
+      --shadow: 0 14px 35px rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #eff6ff, #f8fafc 45%, #fff7ed);
+      color: var(--ink);
+    }
+
+    header {
+      padding: 26px 18px 12px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(25px, 4vw, 42px);
+      color: #0f172a;
+    }
+
+    header p {
+      max-width: 980px;
+      margin: 10px auto 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .question-card {
+      background: #0f172a;
+      color: white;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .question-card h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+
+    .question-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .question-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      padding: 14px;
+      line-height: 1.55;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      border: 0;
+      border-radius: 18px;
+      padding: 15px 12px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--ink);
+      transition: 0.2s ease;
+    }
+
+    .tab:hover { transform: translateY(-2px); }
+    .tab.active { background: var(--blue); color: white; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: #1d4ed8;
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .definition {
+      color: #334155;
+      line-height: 1.6;
+      font-size: 16px;
+      margin-bottom: 14px;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 2px dashed #bfdbfe;
+      border-radius: 18px;
+      padding: 15px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .formula {
+      font-size: clamp(18px, 3vw, 25px);
+      font-weight: 900;
+      color: #1d4ed8;
+    }
+
+    .slider-block {
+      margin: 14px 0;
+      padding: 14px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    .slider-row span:last-child { color: var(--blue); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      font-weight: 800;
+      background: white;
+      color: var(--ink);
+    }
+
+    .result-panel {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .result {
+      border-radius: 18px;
+      padding: 14px;
+      background: var(--blue-soft);
+      min-height: 88px;
+    }
+
+    .result strong {
+      display: block;
+      font-size: 13px;
+      color: #1e40af;
+      margin-bottom: 6px;
+    }
+
+    .result span {
+      display: block;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .interpretation {
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 14px;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    .elastic { background: var(--green-soft); color: #166534; }
+    .inelastic { background: var(--orange-soft); color: #9a3412; }
+    .unitary { background: var(--blue-soft); color: #1d4ed8; }
+    .negative { background: var(--red-soft); color: #991b1b; }
+    .purple { background: var(--purple-soft); color: #5b21b6; }
+
+    canvas {
+      width: 100%;
+      height: 430px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+
+    .graph-note {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .full-width { grid-column: 1 / -1; }
+
+    ul {
+      margin: 8px 0 0;
+      padding-left: 22px;
+      line-height: 1.65;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      border-radius: 14px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+
+    .mini-table th, .mini-table td {
+      border: 1px solid var(--line);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .mini-table th {
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+
+    .answer-box {
+      padding: 16px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border-left: 5px solid var(--blue);
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .chip-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 900;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .chip-btn.active {
+      background: var(--blue);
+      color: white;
+    }
+
+    .essay-layout {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .paragraph {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 10px 0;
+      line-height: 1.65;
+    }
+
+    .paragraph strong { color: #0f172a; }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .score-card {
+      border-radius: 18px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+
+    .score-card h4 {
+      margin: 0 0 8px;
+      color: #1e3a8a;
+    }
+
+    @media (max-width: 980px) {
+      .question-grid, .main-grid, .lower-grid, .essay-layout { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .result-panel, .score-grid { grid-template-columns: 1fr; }
+      canvas { height: 350px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Jeans Essay Interactive App</h1>
+    <p>Explore PED, XED and revenue effects for the jeans essay question. Use the sliders to test how a price rise changes total revenue, substitute demand and complementary goods demand.</p>
+  </header>
+
+  <main class="app">
+    <section class="question-card">
+      <h2>Essay Question</h2>
+      <div class="question-grid">
+        <div class="question-box"><strong>(a) [10]</strong><br>Explain what might cause price elasticity of demand and cross elasticity of demand to be different for different products.</div>
+        <div class="question-box"><strong>(b) [15]</strong><br>Assess the likely effects of a rise in price of one brand of jeans on the revenue earned by both retailers of that brand and those who sell other related goods.</div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchView('BOTH')" id="btnBoth">Show Both</button>
+      <button class="tab" onclick="switchView('PED')" id="btnPedOnly">PED Only</button>
+      <button class="tab" onclick="switchView('XED')" id="btnXedOnly">XED Only</button>
+    </div>
+
+    <section id="interactiveSection" class="main-grid">
+      <div class="card">
+        <span class="tag">PED: Price Elasticity of Demand</span>
+        <h2>Own-brand jeans retailer</h2>
+        <div class="definition">PED determines whether the retailer of the jeans brand gains or loses revenue after a price rise.</div>
+        <div class="formula-box"><div class="formula">PED = %ΔQd ÷ %ΔP</div></div>
+        <div id="pedControls"></div>
+        <div class="result-panel" id="pedResults"></div>
+        <div class="interpretation" id="pedInterpretation"></div>
+        <h3 style="margin-top:18px;">PED and Revenue</h3>
+        <canvas id="pedGraph" width="620" height="420"></canvas>
+      </div>
+
+      <div class="card">
+        <span class="tag">XED: Cross Elasticity of Demand</span>
+        <h2>Retailers of related goods</h2>
+        <div class="definition">XED determines how substitute brands and complementary goods are affected when the jeans price rises.</div>
+        <div class="formula-box"><div class="formula">XED = %ΔQd of A ÷ %ΔP of B</div></div>
+        <div id="xedControls"></div>
+        <div class="result-panel" id="xedResults"></div>
+        <div class="interpretation" id="xedInterpretation"></div>
+        <h3 style="margin-top:18px;">XED and Demand Shift</h3>
+        <canvas id="xedGraph" width="620" height="420"></canvas>
+      </div>
+    </section>
+
+    <section id="infoSection" class="lower-grid">
+      <div class="card">
+        <h3 id="leftInfoTitle"></h3>
+        <ul id="leftInfo"></ul>
+      </div>
+      <div class="card">
+        <h3 id="rightInfoTitle"></h3>
+        <table class="mini-table" id="rightTable"></table>
+      </div>
+      <div class="card full-width">
+        <h3>Live explanation paragraph</h3>
+        <div class="answer-box" id="liveParagraph"></div>
+      </div>
+    </section>
+
+    <section id="essaySection" class="card" style="display:block; margin-top:18px;">
+      <div class="essay-layout">
+        <div>
+          <h2>Essay Builder</h2>
+          <p class="definition">Choose the part of the essay. The app gives a scaffolded answer using point, explain, example and evaluation.</p>
+          <div class="button-row">
+            <button class="chip-btn active" onclick="switchEssay('A')" id="essayBtnA">Part (a)</button>
+            <button class="chip-btn" onclick="switchEssay('B')" id="essayBtnB">Part (b)</button>
+            <button class="chip-btn" onclick="switchEssay('EVAL')" id="essayBtnEval">Evaluation</button>
+          </div>
+          <div class="score-grid">
+            <div class="score-card"><h4>Define</h4><p>Start with PED and XED formula or revenue formula.</p></div>
+            <div class="score-card"><h4>Apply</h4><p>Use jeans examples: cheap jeans, designer jeans, substitutes and complements.</p></div>
+            <div class="score-card"><h4>Assess</h4><p>Judge the final impact using elasticity and closeness of relationship.</p></div>
+          </div>
+        </div>
+        <div>
+          <h3 id="essayTitle">Part (a): Suggested Answer</h3>
+          <div id="essayAnswer"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let mode = 'BOTH';
+    let currentView = 'BOTH';
+    let essayMode = 'A';
+
+    const state = {
+      PED: { priceChange: 20, qdChange: -30, originalPrice: 100, originalQuantity: 100 },
+      XED: { priceBChange: 20, qAChange: 30, relationType: 'substitute' },
+      REVENUE: { brandType: 'mid', priceChange: 20, pedAbs: 1.5, substituteXed: 1.2, complementXed: -0.6, originalPrice: 100, originalQuantity: 100 }
+    };
+
+    const brandPresets = {
+      budget: { label: 'Budget jeans', pedAbs: 0.7, substituteXed: 0.5, complementXed: -0.2, note: 'Cheaper jeans may take up a smaller proportion of income, so demand may be less price elastic.' },
+      mid: { label: 'Mid-range branded jeans', pedAbs: 1.5, substituteXed: 1.2, complementXed: -0.6, note: 'Mid-range brands often face many close substitutes, making demand relatively price elastic.' },
+      luxury: { label: 'Luxury designer jeans', pedAbs: 0.6, substituteXed: 0.4, complementXed: -0.8, note: 'Luxury brands may have stronger brand loyalty, so demand may be less price elastic despite a high price.' }
+    };
+
+    function switchView(view) {
+      currentView = view;
+      mode = 'BOTH';
+
+      document.querySelectorAll('.tab').forEach(btn => btn.classList.remove('active'));
+      if (view === 'BOTH') document.getElementById('btnBoth').classList.add('active');
+      if (view === 'PED') document.getElementById('btnPedOnly').classList.add('active');
+      if (view === 'XED') document.getElementById('btnXedOnly').classList.add('active');
+
+      const section = document.getElementById('interactiveSection');
+      const pedCard = section.children[0];
+      const xedCard = section.children[1];
+
+      if (view === 'BOTH') {
+        section.style.gridTemplateColumns = '1fr 1fr';
+        pedCard.style.display = 'block';
+        xedCard.style.display = 'block';
+      }
+
+      if (view === 'PED') {
+        section.style.gridTemplateColumns = '1fr';
+        pedCard.style.display = 'block';
+        xedCard.style.display = 'none';
+      }
+
+      if (view === 'XED') {
+        section.style.gridTemplateColumns = '1fr';
+        pedCard.style.display = 'none';
+        xedCard.style.display = 'block';
+      }
+
+      render();
+    }
+
+    function switchEssay(newEssayMode) {
+      essayMode = newEssayMode;
+      document.querySelectorAll('.chip-btn').forEach(btn => btn.classList.remove('active'));
+      if (essayMode === 'A') document.getElementById('essayBtnA').classList.add('active');
+      if (essayMode === 'B') document.getElementById('essayBtnB').classList.add('active');
+      if (essayMode === 'EVAL') document.getElementById('essayBtnEval').classList.add('active');
+      renderEssay();
+    }
+
+    function slider(label, key, min, max, value, suffix, step = 0.1) {
+      return `
+        <div class="slider-block">
+          <div class="slider-row"><span>${label}</span><span>${Number(value).toFixed(1)}${suffix}</span></div>
+          <input type="range" min="${min}" max="${max}" value="${value}" step="${step}" oninput="updateValue('${key}', this.value)">
+        </div>`;
+    }
+
+    function updateValue(key, value) {
+      if (['priceChange', 'qdChange'].includes(key)) {
+        state.PED[key] = Number(value);
+        if (key === 'priceChange') state.PED.qdChange = -Math.abs(state.PED.qdChange);
+        if (key === 'qdChange') state.PED.qdChange = -Math.abs(Number(value));
+      }
+
+      if (['relationType', 'priceBChange', 'qAChange'].includes(key)) {
+        if (key === 'relationType') {
+          state.XED.relationType = value;
+          state.XED.qAChange = value === 'substitute' ? Math.abs(state.XED.qAChange) : -Math.abs(state.XED.qAChange);
+        } else {
+          state.XED[key] = Number(value);
+          if (key === 'qAChange') {
+            state.XED.qAChange = state.XED.relationType === 'substitute' ? Math.abs(Number(value)) : -Math.abs(Number(value));
+          }
+        }
+      }
+
+      render();
+    }
+
+    function pct(n) { return `${n >= 0 ? '+' : ''}${n.toFixed(1)}%`; }
+    function money(n) { return `$${n.toFixed(2)}`; }
+
+    function render() {
+      renderInteractive();
+      renderEssay();
+    }
+
+    function renderInteractive() {
+      renderCombinedElasticityView();
+    }
+
+    function renderCombinedElasticityView() {
+      const ped = state.PED;
+      const pedValue = ped.qdChange / ped.priceChange;
+      const absPed = Math.abs(pedValue);
+      const pedClassification = absPed > 1 ? 'Elastic' : absPed < 1 ? 'Inelastic' : 'Unitary';
+
+      const oldTR = ped.originalPrice * ped.originalQuantity;
+      const newP = ped.originalPrice * (1 + ped.priceChange / 100);
+      const newQ = ped.originalQuantity * (1 + ped.qdChange / 100);
+      const newTR = newP * newQ;
+      const trChange = newTR - oldTR;
+
+      document.getElementById('pedControls').innerHTML =
+        slider('% change in jeans price', 'priceChange', 1, 80, ped.priceChange, '%') +
+        slider('% change in quantity demanded', 'qdChange', -90, -1, ped.qdChange, '%');
+
+      document.getElementById('pedResults').innerHTML =
+        resultCard('PED', pedValue.toFixed(2)) +
+        resultCard('Classification', pedClassification) +
+        resultCard('Revenue', trChange >= 0 ? 'TR rises' : 'TR falls');
+
+      document.getElementById('pedInterpretation').className = 'interpretation ' + (absPed > 1 ? 'elastic' : 'inelastic');
+      document.getElementById('pedInterpretation').textContent =
+        absPed > 1
+          ? 'Demand is price elastic, so revenue falls when price rises.'
+          : 'Demand is price inelastic, so revenue rises when price rises.';
+
+      const xed = state.XED;
+      const xedValue = xed.qAChange / xed.priceBChange;
+      const xedClass = xedValue > 1 ? 'Close substitutes' : xedValue > 0 ? 'Weak substitutes' : xedValue < -1 ? 'Close complements' : xedValue < 0 ? 'Weak complements' : 'Unrelated goods';
+
+      document.getElementById('xedControls').innerHTML = `
+        <div class="slider-block">
+          <div class="slider-row"><span>Relationship</span><span>${xed.relationType === 'substitute' ? 'Substitute' : 'Complement'}</span></div>
+          <select onchange="updateValue('relationType', this.value)">
+            <option value="substitute" ${xed.relationType === 'substitute' ? 'selected' : ''}>Substitute goods</option>
+            <option value="complement" ${xed.relationType === 'complement' ? 'selected' : ''}>Complementary goods</option>
+          </select>
+        </div>` +
+        slider('% rise in jeans price', 'priceBChange', 1, 80, xed.priceBChange, '%') +
+        slider('% change in demand for related good', 'qAChange', xed.relationType === 'substitute' ? 1 : -80, xed.relationType === 'substitute' ? 80 : -1, xed.qAChange, '%');
+
+      document.getElementById('xedResults').innerHTML =
+        resultCard('XED', xedValue.toFixed(2)) +
+        resultCard('Relationship type', xedClass) +
+        resultCard('Demand shift', xed.qAChange >= 0 ? 'Demand rises' : 'Demand falls');
+
+      document.getElementById('xedInterpretation').className = 'interpretation ' + (xedValue > 0 ? 'elastic' : 'negative');
+      document.getElementById('xedInterpretation').textContent =
+        xedValue > 1
+          ? 'These goods are close substitutes, so consumers switch strongly to rival jeans brands when price rises.'
+          : xedValue > 0
+          ? 'These goods are weak substitutes, so some consumers switch to rival brands when price rises.'
+          : xedValue < -1
+          ? 'These goods are close complements, so demand for the related good falls significantly when fewer jeans are bought.'
+          : 'These goods are weak complements, so demand for the related good falls slightly when fewer jeans are bought.';
+
+      drawPEDGraphCombined(oldTR, newTR);
+      drawXEDGraphCombined(xedValue, xed.qAChange);
+
+      setText('leftInfoTitle', 'Key PED and XED points');
+      setList('leftInfo', [
+        'PED determines whether the original jeans retailer gains or loses revenue.',
+        'Elastic demand means revenue falls after a price rise.',
+        'Inelastic demand means revenue rises after a price rise.',
+        'Positive XED means substitute brands gain demand.',
+        'Negative XED means complementary goods lose demand.'
+      ]);
+
+      setText('rightInfoTitle', 'Evaluation');
+      document.getElementById('rightTable').innerHTML = '<tr><th>Concept</th><th>Likely outcome</th></tr><tr><td>Elastic PED</td><td>Own-brand revenue falls</td></tr><tr><td>Inelastic PED</td><td>Own-brand revenue rises</td></tr><tr><td>Positive XED</td><td>Substitute brands gain revenue</td></tr><tr><td>Negative XED</td><td>Complementary goods lose revenue</td></tr>';
+
+      setText('liveParagraph', `A rise in the price of jeans affects the original retailer through PED and affects related-goods retailers through XED. If demand for the jeans brand is elastic, the original retailer loses revenue. At the same time, substitute brands gain demand because XED is positive, while complementary goods lose demand because XED is negative.`);
+    }
+
+    function drawPEDGraphCombined(oldTR, newTR) {
+      const canvas = document.getElementById('pedGraph');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const s = state.PED;
+
+      drawAxes(ctx, w, h, 'Price ($)', 'Quantity of jeans');
+
+      const pOld = s.originalPrice;
+      const qOld = s.originalQuantity;
+      const pNew = pOld * (1 + s.priceChange / 100);
+      const qNew = Math.max(5, qOld * (1 + s.qdChange / 100));
+
+      const oldPoint = mapPoint(qOld, pOld, w, h);
+      const newPoint = mapPoint(qNew, pNew, w, h);
+      const baseY = h - 60;
+      const axisX = 70;
+
+      // Revenue rectangles: old TR = P1 x Q1, new TR = P2 x Q2.
+      ctx.globalAlpha = 0.26;
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillRect(axisX, oldPoint.y, oldPoint.x - axisX, baseY - oldPoint.y);
+      ctx.fillStyle = newTR >= oldTR ? '#86efac' : '#fca5a5';
+      ctx.fillRect(axisX, newPoint.y, newPoint.x - axisX, baseY - newPoint.y);
+      ctx.globalAlpha = 1;
+
+      // Draw one demand curve that passes exactly through both old and new points.
+      const x1 = Math.min(oldPoint.x, newPoint.x) - 130;
+      const x2 = Math.max(oldPoint.x, newPoint.x) + 160;
+      const slope = (newPoint.y - oldPoint.y) / (newPoint.x - oldPoint.x);
+      const y1 = oldPoint.y + slope * (x1 - oldPoint.x);
+      const y2 = oldPoint.y + slope * (x2 - oldPoint.x);
+      drawLine(ctx, x1, y1, x2, y2, '#2563eb', 'D');
+
+      drawGuide(ctx, oldPoint, w, h, 'P₁', 'Q₁');
+      drawGuide(ctx, newPoint, w, h, 'P₂', 'Q₂');
+      drawDot(ctx, oldPoint.x, oldPoint.y, 'A old');
+      drawDot(ctx, newPoint.x, newPoint.y, 'B new');
+
+      // Price change arrow: price rises from P₁ to P₂.
+      drawArrow(ctx, axisX - 28, oldPoint.y, axisX - 28, newPoint.y, '#dc2626', 'Price rises');
+
+      // Movement arrow sits exactly on the demand curve from A old to B new.
+      drawArrow(ctx, oldPoint.x, oldPoint.y, newPoint.x, newPoint.y, '#dc2626', 'P↑, Qd↓');
+
+      // Quantity change arrow: quantity falls from Q₁ to Q₂, so arrow points left.
+      drawArrow(ctx, oldPoint.x, baseY + 28, newPoint.x, baseY + 28, '#dc2626', 'Quantity falls');
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = 'bold 13px Arial';
+      ctx.fillText('Old TR = P₁ × Q₁ = $' + oldTR.toFixed(0), axisX + 18, oldPoint.y + 28);
+      ctx.fillStyle = newTR >= oldTR ? '#166534' : '#991b1b';
+      ctx.fillText('New TR = P₂ × Q₂ = $' + newTR.toFixed(0), axisX + 18, newPoint.y + 28);
+      ctx.fillText(newTR >= oldTR ? 'Revenue rises' : 'Revenue falls', 390, 390);
+    }
+
+    function drawXEDGraphCombined(xedValue, demandShift) {
+      const canvas = document.getElementById('xedGraph');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      drawAxes(ctx, w, h, 'Price of related good ($)', 'Quantity of related good');
+
+      const price = 80;
+      const oldQuantity = 100;
+      const newQuantity = Math.max(10, oldQuantity * (1 + demandShift / 100));
+      const oldTR = price * oldQuantity;
+      const newTR = price * newQuantity;
+
+      const oldPoint = mapPoint(oldQuantity, price, w, h);
+      const newPoint = mapPoint(newQuantity, price, w, h);
+      const baseY = h - 60;
+      const axisX = 70;
+      const shift = newPoint.x - oldPoint.x;
+
+      // Revenue rectangles at the same price. Only Q changes.
+      ctx.globalAlpha = 0.26;
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillRect(axisX, oldPoint.y, oldPoint.x - axisX, baseY - oldPoint.y);
+      ctx.fillStyle = newTR >= oldTR ? '#86efac' : '#fca5a5';
+      ctx.fillRect(axisX, newPoint.y, newPoint.x - axisX, baseY - newPoint.y);
+      ctx.globalAlpha = 1;
+
+      // Demand curves are parallel. D0 passes through A; D1 passes through B.
+      const dx = 360;
+      const dy = 220;
+      drawLine(ctx, oldPoint.x - 180, oldPoint.y - 110, oldPoint.x + 180, oldPoint.y + 110, '#94a3b8', 'D₀');
+      drawLine(ctx, newPoint.x - 180, newPoint.y - 110, newPoint.x + 180, newPoint.y + 110, xedValue > 0 ? '#16a34a' : '#dc2626', 'D₁');
+
+      drawGuide(ctx, oldPoint, w, h, 'P', 'Q₁');
+      drawGuide(ctx, newPoint, w, h, 'P', 'Q₂');
+      drawDot(ctx, oldPoint.x, oldPoint.y, 'A old');
+      drawDot(ctx, newPoint.x, newPoint.y, 'B new');
+
+      // Demand shift arrow is horizontal and aligned to the common price level.
+      drawArrow(ctx, oldPoint.x, oldPoint.y - 24, newPoint.x, newPoint.y - 24, xedValue > 0 ? '#16a34a' : '#dc2626', xedValue > 0 ? 'Demand ↑' : 'Demand ↓');
+
+      // Quantity change arrow along the x-axis between Q1 and Q2.
+      drawArrow(ctx, oldPoint.x, baseY + 28, newPoint.x, baseY + 28, xedValue > 0 ? '#16a34a' : '#dc2626', xedValue > 0 ? 'Quantity rises' : 'Quantity falls');
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = 'bold 13px Arial';
+      ctx.fillText('Old TR = P × Q₁ = $' + oldTR.toFixed(0), axisX + 18, oldPoint.y + 28);
+      ctx.fillStyle = newTR >= oldTR ? '#166534' : '#991b1b';
+      ctx.fillText('New TR = P × Q₂ = $' + newTR.toFixed(0), axisX + 18, newPoint.y + 48);
+      ctx.fillText(newTR >= oldTR ? 'Revenue rises: Q increases at same price' : 'Revenue falls: Q decreases at same price', 85, 392);
+    }
+
+    function renderXED() {
+      const s = state.XED;
+      const xed = s.qAChange / s.priceBChange;
+      const classification = xed > 1 ? 'Close substitutes' : xed > 0 ? 'Weak substitutes' : xed < -1 ? 'Close complements' : xed < 0 ? 'Weak complements' : 'Unrelated';
+      const className = xed > 1 ? 'elastic' : xed > 0 ? 'unitary' : xed < 0 ? 'negative' : 'purple';
+      setText('tag', 'Cross Elasticity of Demand');
+      setText('title', 'Why XED differs for different products');
+      setText('definition', 'XED measures how demand for one good responds to a change in the price of another good. For jeans, XED shows whether other goods are substitutes or complements.');
+      setText('formulaText', 'XED = % change in demand for Good A ÷ % change in price of Good B');
+      document.getElementById('controls').innerHTML = `
+        <div class="slider-block">
+          <div class="slider-row"><span>Relationship</span><span>${s.relationType === 'substitute' ? 'Substitute' : 'Complement'}</span></div>
+          <select onchange="updateValue('relationType', this.value)">
+            <option value="substitute" ${s.relationType === 'substitute' ? 'selected' : ''}>Substitute goods, e.g. Uniqlo jeans vs Levi’s jeans</option>
+            <option value="complement" ${s.relationType === 'complement' ? 'selected' : ''}>Complementary goods, e.g. jeans and belts</option>
+          </select>
+        </div>` + slider('% change in price of one jeans brand', 'priceBChange', 1, 80, s.priceBChange, '%') + slider('% change in demand for related good', 'qAChange', s.relationType === 'substitute' ? 1 : -80, s.relationType === 'substitute' ? 80 : -1, s.qAChange, '%');
+      document.getElementById('results').innerHTML = resultCard('XED value', xed.toFixed(2)) + resultCard('Relationship', classification) + resultCard('Demand shift', s.qAChange >= 0 ? 'Demand rises' : 'Demand falls');
+      document.getElementById('interpretation').className = 'interpretation ' + className;
+      setText('interpretation', xed > 0 ? 'Positive XED means the goods are substitutes. When one jeans brand becomes more expensive, demand for rival jeans brands rises.' : 'Negative XED means the goods are complements. When jeans become more expensive and fewer are bought, demand for related goods such as belts may fall.');
+      setText('graphTitle', 'XED and related goods');
+      setText('graphNote', 'A positive XED shifts demand for the related good right. A negative XED shifts demand left.');
+      setList('leftInfo', ['Close substitutes have XED greater than 1.', 'Weak substitutes have XED between 0 and 1.', 'Close complements have XED less than -1.', 'Weak complements have XED between -1 and 0.', 'Brand loyalty reduces switching and lowers XED.']);
+      setText('leftInfoTitle', 'Factors affecting XED');
+      document.getElementById('rightTable').innerHTML = '<tr><th>XED</th><th>Meaning</th></tr><tr><td>XED > 1</td><td>Close substitutes</td></tr><tr><td>0 < XED < 1</td><td>Weak substitutes</td></tr><tr><td>XED < -1</td><td>Close complements</td></tr><tr><td>-1 < XED < 0</td><td>Weak complements</td></tr>';
+      setText('rightInfoTitle', 'XED classification');
+      setText('liveParagraph', `When the price of one jeans brand rises by ${s.priceBChange.toFixed(1)}%, demand for the related good changes by ${pct(s.qAChange)}. XED is ${xed.toFixed(2)}, so the goods are ${classification.toLowerCase()}. This means retailers selling ${xed > 0 ? 'substitute jeans brands are likely to gain revenue because demand shifts right' : 'complementary goods may lose revenue because demand shifts left'}.`);
+    }
+
+    function renderRevenue() {
+      const s = state.REVENUE;
+      const preset = brandPresets[s.brandType];
+      const qdChange = -s.pedAbs * s.priceChange;
+      const substituteDemandChange = s.substituteXed * s.priceChange;
+      const complementDemandChange = s.complementXed * s.priceChange;
+      const oldP = s.originalPrice;
+      const oldQ = s.originalQuantity;
+      const newP = oldP * (1 + s.priceChange / 100);
+      const newQ = Math.max(0, oldQ * (1 + qdChange / 100));
+      const oldTR = oldP * oldQ;
+      const newTR = newP * newQ;
+      const trChange = newTR - oldTR;
+      const classification = s.pedAbs > 1 ? 'Price elastic' : s.pedAbs < 1 ? 'Price inelastic' : 'Unitary';
+      const className = s.pedAbs > 1 ? 'elastic' : s.pedAbs < 1 ? 'inelastic' : 'unitary';
+
+      setText('tag', 'Revenue Effects');
+      setText('title', 'Assess the effects of a price rise');
+      setText('definition', 'A price rise affects retailers of that jeans brand through PED, while related-goods retailers are affected through XED.');
+      setText('formulaText', 'Total Revenue = Price × Quantity Sold');
+      document.getElementById('controls').innerHTML = `
+        <div class="slider-block">
+          <div class="slider-row"><span>Type of jeans brand</span><span>${preset.label}</span></div>
+          <select onchange="updateValue('brandType', this.value)">
+            <option value="budget" ${s.brandType === 'budget' ? 'selected' : ''}>Budget jeans</option>
+            <option value="mid" ${s.brandType === 'mid' ? 'selected' : ''}>Mid-range branded jeans</option>
+            <option value="luxury" ${s.brandType === 'luxury' ? 'selected' : ''}>Luxury designer jeans</option>
+          </select>
+        </div>` + slider('Price rise of this jeans brand', 'priceChange', 1, 80, s.priceChange, '%') + slider('|PED| of this jeans brand', 'pedAbs', 0.1, 3, s.pedAbs, '') + slider('XED with substitute jeans brands', 'substituteXed', 0, 3, s.substituteXed, '') + slider('XED with complementary goods', 'complementXed', -3, 0, s.complementXed, '');
+      document.getElementById('results').innerHTML = resultCard('Own brand revenue', trChange >= 0 ? `Rises ${money(trChange)}` : `Falls ${money(Math.abs(trChange))}`) + resultCard('Substitute demand', pct(substituteDemandChange)) + resultCard('Complement demand', pct(complementDemandChange));
+      document.getElementById('interpretation').className = 'interpretation ' + className;
+      setText('interpretation', `${classification}: ${preset.note}`);
+      setText('graphTitle', 'Revenue and related-goods impact');
+      setText('graphNote', 'The left graph shows revenue for the original brand. The arrows show likely demand changes for substitutes and complements.');
+      setText('leftInfoTitle', 'Assessment points');
+      setList('leftInfo', ['If demand is price elastic, the retailer of that jeans brand loses revenue.', 'If demand is price inelastic, the retailer of that jeans brand gains revenue.', 'Substitute brands may gain revenue because demand shifts to them.', 'Complementary goods may lose revenue if fewer jeans are bought.', 'The final outcome depends on brand loyalty, closeness of substitutes and strength of complements.']);
+      setText('rightInfoTitle', 'Live figures');
+      document.getElementById('rightTable').innerHTML = `<tr><th>Item</th><th>Value</th></tr><tr><td>Original TR</td><td>${money(oldTR)}</td></tr><tr><td>New TR</td><td>${money(newTR)}</td></tr><tr><td>Change in Qd of own brand</td><td>${pct(qdChange)}</td></tr><tr><td>Change in demand for substitutes</td><td>${pct(substituteDemandChange)}</td></tr><tr><td>Change in demand for complements</td><td>${pct(complementDemandChange)}</td></tr>`;
+      setText('liveParagraph', `For ${preset.label.toLowerCase()}, the price rises by ${s.priceChange.toFixed(1)}%. Since |PED| is ${s.pedAbs.toFixed(2)}, quantity demanded for this brand changes by ${pct(qdChange)}. Total revenue changes from ${money(oldTR)} to ${money(newTR)}, so revenue ${trChange >= 0 ? 'rises' : 'falls'} by ${money(Math.abs(trChange))}. Demand for substitute jeans brands changes by ${pct(substituteDemandChange)}, while demand for complementary goods such as belts changes by ${pct(complementDemandChange)}. Therefore, the likely effect depends on PED for the original brand and XED with related goods.`);
+    }
+
+    function resultCard(label, value) {
+      return `<div class="result"><strong>${label}</strong><span>${value}</span></div>`;
+    }
+
+    function setText(id, text) { document.getElementById(id).textContent = text; }
+    function setList(id, items) { document.getElementById(id).innerHTML = items.map(item => `<li>${item}</li>`).join(''); }
+
+    function drawAxes(ctx, w, h, yLabel = 'Price', xLabel = 'Quantity') {
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(70, h - 60);
+      ctx.lineTo(w - 40, h - 60);
+      ctx.moveTo(70, h - 60);
+      ctx.lineTo(70, 40);
+      ctx.stroke();
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 16px Arial';
+      ctx.fillText(xLabel, w - 135, h - 22);
+      ctx.save();
+      ctx.translate(28, 150);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(yLabel, 0, 0);
+      ctx.restore();
+    }
+
+    function drawLine(ctx, x1, y1, x2, y2, color, label) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.font = 'bold 15px Arial';
+      ctx.fillText(label, x2 - 55, y2 - 10);
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 12 * Math.cos(angle - Math.PI / 6), y2 - 12 * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - 12 * Math.cos(angle + Math.PI / 6), y2 - 12 * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = 'bold 14px Arial';
+      ctx.fillText(label, (x1 + x2) / 2 + 8, (y1 + y2) / 2 - 8);
+    }
+
+    function mapPoint(q, p, w, h) {
+      const x = 70 + (q / 200) * (w - 130);
+      const y = (h - 60) - (p / 200) * (h - 110);
+      return { x, y };
+    }
+
+    function drawGraph() {
+      const canvas = document.getElementById('graph');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      if (mode === 'PED') {
+        drawAxes(ctx, w, h);
+        drawLine(ctx, 150, 110, 620, 390, '#2563eb', 'D');
+        const s = state.PED;
+        const p0 = 100;
+        const q0 = 100;
+        const p1 = p0 * (1 + s.priceChange / 100);
+        const q1 = q0 * (1 + s.qdChange / 100);
+        const A = mapPoint(q0, p0, w, h);
+        const B = mapPoint(q1, p1, w, h);
+        drawGuide(ctx, A, w, h, 'P0', 'Q0');
+        drawGuide(ctx, B, w, h, 'P1', 'Q1');
+        drawDot(ctx, A.x, A.y, 'A');
+        drawDot(ctx, B.x, B.y, 'B');
+        drawArrow(ctx, A.x, A.y, B.x, B.y, '#dc2626', 'P↑ Qd↓');
+        drawRevenueBars(ctx, s.originalPrice * s.originalQuantity, (s.originalPrice * (1 + s.priceChange / 100)) * (s.originalQuantity * (1 + s.qdChange / 100)), w, h);
+      }
+
+      if (mode === 'XED') {
+        drawAxes(ctx, w, h, 'Price of related good', 'Quantity of related good');
+        const s = state.XED;
+        const shift = Math.max(-170, Math.min(170, s.qAChange * 3));
+        drawLine(ctx, 155, 105, 620, 390, '#94a3b8', 'D0');
+        drawLine(ctx, 155 + shift, 105, 620 + shift, 390, s.qAChange >= 0 ? '#16a34a' : '#dc2626', 'D1');
+        drawArrow(ctx, 380, 250, 380 + shift, 250, s.qAChange >= 0 ? '#16a34a' : '#dc2626', s.qAChange >= 0 ? 'Demand ↑' : 'Demand ↓');
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 15px Arial';
+        ctx.fillText(s.qAChange >= 0 ? 'Substitute brand gains demand' : 'Complement loses demand', 110, 455);
+      }
+
+      if (mode === 'REVENUE') {
+        ctx.clearRect(0, 0, w, h);
+        const s = state.REVENUE;
+        const qdChange = -s.pedAbs * s.priceChange;
+        const p0 = 100;
+        const q0 = 100;
+        const p1 = p0 * (1 + s.priceChange / 100);
+        const q1 = Math.max(0, q0 * (1 + qdChange / 100));
+        const ownOldTR = p0 * q0;
+        const ownNewTR = p1 * q1;
+
+        const relatedOldPrice = 100;
+        const relatedOldQuantity = 100;
+        const relatedOldTR = relatedOldPrice * relatedOldQuantity;
+        const relatedDemandChange = s.substituteXed * s.priceChange;
+        const relatedNewQuantity = Math.max(0, relatedOldQuantity * (1 + relatedDemandChange / 100));
+        const relatedNewTR = relatedOldPrice * relatedNewQuantity;
+
+        drawTwoRetailerRevenueBars(ctx, ownOldTR, ownNewTR, relatedOldTR, relatedNewTR, w, h, relatedDemandChange);
+      }
+    }
+
+    function drawGuide(ctx, p, w, h, pLabel, qLabel) {
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(70, p.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x, h - 60);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 13px Arial';
+      ctx.fillText(pLabel, 42, p.y + 4);
+      ctx.fillText(qLabel, p.x - 10, h - 38);
+    }
+
+    function drawDot(ctx, x, y, label) {
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 14px Arial';
+      ctx.fillText(label, x + 9, y - 8);
+    }
+
+    function drawRevenueBars(ctx, oldTR, newTR, w, h) {
+      const maxTR = Math.max(oldTR, newTR, 1);
+      const baseY = 455;
+      const scale = 80 / maxTR;
+      const oldH = oldTR * scale;
+      const newH = newTR * scale;
+      ctx.fillStyle = '#dbeafe';
+      ctx.fillRect(w - 225, baseY - oldH, 60, oldH);
+      ctx.fillStyle = '#bfdbfe';
+      ctx.fillRect(w - 145, baseY - newH, 60, newH);
+      ctx.strokeStyle = '#1e40af';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(w - 225, baseY - oldH, 60, oldH);
+      ctx.strokeRect(w - 145, baseY - newH, 60, newH);
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = 'bold 13px Arial';
+      ctx.fillText('Original TR', w - 238, baseY + 18);
+      ctx.fillText('New TR', w - 148, baseY + 18);
+      ctx.fillText(oldTR.toFixed(0), w - 220, baseY - oldH - 8);
+      ctx.fillText(newTR.toFixed(0), w - 140, baseY - newH - 8);
+    }
+
+    
+
+    function drawTwoRetailerRevenueBars(ctx, ownOldTR, ownNewTR, relatedOldTR, relatedNewTR, w, h, relatedDemandChange) {
+      const maxTR = Math.max(ownOldTR, ownNewTR, relatedOldTR, relatedNewTR, 1);
+      const baseY = 430;
+      const maxBarHeight = 260;
+      const scale = maxBarHeight / maxTR;
+      const barW = 62;
+
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(65, baseY);
+      ctx.lineTo(w - 55, baseY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 19px Arial';
+      ctx.fillText('Revenue impact on two retailers', 245, 48);
+
+      ctx.font = 'bold 15px Arial';
+      ctx.fillText('Retailer 1: This jeans brand', 105, 88);
+      ctx.fillText('Retailer 2: Related goods', 455, 88);
+
+      function drawBarPair(xOld, xNew, oldTR, newTR) {
+        const oldH = oldTR * scale;
+        const newH = newTR * scale;
+        const newColor = newTR >= oldTR ? '#16a34a' : '#dc2626';
+
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillRect(xOld, baseY - oldH, barW, oldH);
+        ctx.strokeStyle = '#1e40af';
+        ctx.strokeRect(xOld, baseY - oldH, barW, oldH);
+
+        ctx.fillStyle = newColor;
+        ctx.fillRect(xNew, baseY - newH, barW, newH);
+        ctx.strokeStyle = newColor;
+        ctx.strokeRect(xNew, baseY - newH, barW, newH);
+
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = 'bold 13px Arial';
+        ctx.fillText('Original', xOld - 2, baseY + 20);
+        ctx.fillText('New', xNew + 15, baseY + 20);
+        ctx.fillText(oldTR.toFixed(0), xOld + 7, baseY - oldH - 8);
+        ctx.fillText(newTR.toFixed(0), xNew + 7, baseY - newH - 8);
+      }
+
+      drawBarPair(135, 225, ownOldTR, ownNewTR);
+      drawBarPair(485, 575, relatedOldTR, relatedNewTR);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '14px Arial';
+      ctx.fillText(ownNewTR >= ownOldTR ? 'Own-brand revenue rises' : 'Own-brand revenue falls', 125, 475);
+      ctx.fillText(relatedNewTR >= relatedOldTR ? 'Related-goods revenue rises' : 'Related-goods revenue falls', 455, 475);
+      ctx.fillText('Related demand change: ' + pct(relatedDemandChange), 455, 498);
+    }
+
+    function renderEssay() {
+      const answers = {
+        A: {
+          title: 'Part (a): Suggested Answer',
+          paras: [
+            '<strong>Define PED:</strong> Price elasticity of demand measures the responsiveness of quantity demanded of a good to a change in its price, ceteris paribus. PED = % change in quantity demanded ÷ % change in price.',
+            '<strong>Explain PED factor 1:</strong> PED differs because of the availability of close substitutes. If a pair of jeans has many close substitutes, such as other brands of jeans, consumers can switch easily when price rises. Hence, demand is more price elastic. However, if consumers are loyal to a specific designer brand, demand may be more price inelastic.',
+            '<strong>Explain PED factor 2:</strong> PED also depends on the proportion of income spent on the good. A S$500 pair of jeans takes up a larger proportion of income than a S$20 pair, so consumers may be more responsive to a price increase. Hence, expensive jeans may have more elastic demand.',
+            '<strong>Define XED:</strong> Cross elasticity of demand measures the responsiveness of demand for one good to a change in the price of another good, ceteris paribus. XED = % change in demand for Good A ÷ % change in price of Good B.',
+            '<strong>Explain XED:</strong> XED differs because goods have different degrees of relationship. Rival jeans brands are substitutes, so they have positive XED. The closer the substitutes, the larger the positive XED. Jeans and belts are complements, so they have negative XED. The closer the complements, the more negative the XED.'
+          ]
+        },
+        B: {
+          title: 'Part (b): Suggested Answer',
+          paras: [
+            '<strong>Define revenue:</strong> Total revenue is price multiplied by quantity sold. A rise in the price of one jeans brand affects revenue depending on how much quantity demanded falls.',
+            '<strong>Own-brand retailer, elastic demand:</strong> If demand for that jeans brand is price elastic, a rise in price causes a more than proportionate fall in quantity demanded. The fall in quantity sold outweighs the higher price, so total revenue falls. This is likely if the brand faces many close substitutes.',
+            '<strong>Own-brand retailer, inelastic demand:</strong> If demand is price inelastic, quantity demanded falls less than proportionately. The higher price outweighs the fall in quantity sold, so total revenue rises. This may happen for a brand with strong loyalty or prestige.',
+            '<strong>Substitute goods:</strong> Retailers selling substitute jeans brands may earn higher revenue. If the price of one brand rises, consumers may switch to other brands. Since substitutes have positive XED, demand for rival brands rises, increasing their sales and possibly revenue.',
+            '<strong>Complementary goods:</strong> Retailers selling complementary goods such as belts or matching jackets may earn lower revenue if fewer jeans are bought. Since complements have negative XED, demand for these related goods may fall.'
+          ]
+        },
+        EVAL: {
+          title: 'Evaluation: Final Judgement',
+          paras: [
+            '<strong>Most important factor:</strong> The effect on the original jeans retailer depends mainly on PED. If the brand is easily replaced by other brands, demand is likely to be elastic and revenue will fall. If the brand has strong loyalty, revenue may rise.',
+            '<strong>Effect on related goods:</strong> Substitute brands are more likely to gain revenue than complements are to lose revenue, because consumers may switch brands rather than stop buying jeans completely.',
+            '<strong>Short run versus long run:</strong> In the short run, consumers may continue buying the brand out of habit. In the long run, they have more time to search for cheaper alternatives, so demand becomes more elastic.',
+            '<strong>Overall judgement:</strong> For most mid-range jeans brands, demand is likely to be price elastic because there are many substitutes. Therefore, a price rise is likely to reduce revenue for that brand while increasing revenue for close substitute brands. The impact on complements is likely to be smaller unless the goods are strongly linked to jeans purchases.'
+          ]
+        }
+      };
+
+      const answer = answers[essayMode];
+      document.getElementById('essayTitle').textContent = answer.title;
+      document.getElementById('essayAnswer').innerHTML = answer.paras.map(p => `<div class="paragraph">${p}</div>`).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
