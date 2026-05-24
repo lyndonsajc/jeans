@@ -88,7 +88,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -377,9 +377,8 @@
     </section>
 
     <div class="tabs">
-      <button class="tab active" onclick="switchView('BOTH')" id="btnBoth">Show Both</button>
-      <button class="tab" onclick="switchView('PED')" id="btnPedOnly">PED Only</button>
-      <button class="tab" onclick="switchView('XED')" id="btnXedOnly">XED Only</button>
+      <button class="tab active" onclick="switchQuestion('A')" id="btnQuestionA">Question (a): PED & XED</button>
+      <button class="tab" onclick="switchQuestion('B')" id="btnQuestionB">Question (b): Revenue Effects</button>
     </div>
 
     <section id="interactiveSection" class="main-grid">
@@ -448,8 +447,7 @@
   </main>
 
   <script>
-    let mode = 'BOTH';
-    let currentView = 'BOTH';
+    let currentQuestion = 'A';
     let essayMode = 'A';
 
     const state = {
@@ -464,35 +462,36 @@
       luxury: { label: 'Luxury designer jeans', pedAbs: 0.6, substituteXed: 0.4, complementXed: -0.8, note: 'Luxury brands may have stronger brand loyalty, so demand may be less price elastic despite a high price.' }
     };
 
-    function switchView(view) {
-      currentView = view;
-      mode = 'BOTH';
+    function switchQuestion(question) {
+      currentQuestion = question;
 
-      document.querySelectorAll('.tab').forEach(btn => btn.classList.remove('active'));
-      if (view === 'BOTH') document.getElementById('btnBoth').classList.add('active');
-      if (view === 'PED') document.getElementById('btnPedOnly').classList.add('active');
-      if (view === 'XED') document.getElementById('btnXedOnly').classList.add('active');
+      document.getElementById('btnQuestionA').classList.remove('active');
+      document.getElementById('btnQuestionB').classList.remove('active');
+
+      if (question === 'A') {
+        document.getElementById('btnQuestionA').classList.add('active');
+      }
+
+      if (question === 'B') {
+        document.getElementById('btnQuestionB').classList.add('active');
+      }
 
       const section = document.getElementById('interactiveSection');
       const pedCard = section.children[0];
       const xedCard = section.children[1];
 
-      if (view === 'BOTH') {
-        section.style.gridTemplateColumns = '1fr 1fr';
-        pedCard.style.display = 'block';
-        xedCard.style.display = 'block';
+      section.style.gridTemplateColumns = '1fr 1fr';
+      pedCard.style.display = 'block';
+      xedCard.style.display = 'block';
+
+      if (question === 'A') {
+        pedCard.querySelector('h2').textContent = 'PED: Different products';
+        xedCard.querySelector('h2').textContent = 'XED: Related products';
       }
 
-      if (view === 'PED') {
-        section.style.gridTemplateColumns = '1fr';
-        pedCard.style.display = 'block';
-        xedCard.style.display = 'none';
-      }
-
-      if (view === 'XED') {
-        section.style.gridTemplateColumns = '1fr';
-        pedCard.style.display = 'none';
-        xedCard.style.display = 'block';
+      if (question === 'B') {
+        pedCard.querySelector('h2').textContent = 'Revenue of this jeans brand';
+        xedCard.querySelector('h2').textContent = 'Revenue of related goods';
       }
 
       render();
@@ -547,6 +546,14 @@
 
     function renderInteractive() {
       renderCombinedElasticityView();
+
+      const questionCard = document.querySelector('.question-card');
+
+      if (currentQuestion === 'A') {
+        questionCard.style.border = '4px solid #2563eb';
+      } else {
+        questionCard.style.border = '4px solid #16a34a';
+      }
     }
 
     function renderCombinedElasticityView() {
