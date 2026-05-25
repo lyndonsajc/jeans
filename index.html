@@ -84,6 +84,20 @@
       border-radius: 18px;
       padding: 14px;
       line-height: 1.55;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .question-box:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.14);
+    }
+
+    .question-box.active-question {
+      background: white;
+      color: #0f172a;
+      border: 3px solid #60a5fa;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
     }
 
     .tabs {
@@ -371,15 +385,10 @@
     <section class="question-card">
       <h2>Essay Question</h2>
       <div class="question-grid">
-        <div class="question-box"><strong>(a) [10]</strong><br>Explain what might cause price elasticity of demand and cross elasticity of demand to be different for different products.</div>
-        <div class="question-box"><strong>(b) [15]</strong><br>Assess the likely effects of a rise in price of one brand of jeans on the revenue earned by both retailers of that brand and those who sell other related goods.</div>
+        <div class="question-box active-question" id="questionBoxA" onclick="switchQuestion('A')"><strong>(a) [10]</strong><br>Explain what might cause price elasticity of demand and cross elasticity of demand to be different for different products.<br><br><strong>Click to explore PED, XED and demand shifts.</strong></div>
+        <div class="question-box" id="questionBoxB" onclick="switchQuestion('B')"><strong>(b) [15]</strong><br>Assess the likely effects of a rise in price of one brand of jeans on the revenue earned by both retailers of that brand and those who sell other related goods.<br><br><strong>Click to explore revenue effects.</strong></div>
       </div>
     </section>
-
-    <div class="tabs">
-      <button class="tab active" onclick="switchQuestion('A')" id="btnQuestionA">Question (a): PED & XED</button>
-      <button class="tab" onclick="switchQuestion('B')" id="btnQuestionB">Question (b): Revenue Effects</button>
-    </div>
 
     <section id="interactiveSection" class="main-grid">
       <div class="card">
@@ -390,7 +399,11 @@
         <div id="pedControls"></div>
         <div class="result-panel" id="pedResults"></div>
         <div class="interpretation" id="pedInterpretation"></div>
-        <h3 style="margin-top:18px;">PED and Revenue</h3>
+        <div class="button-row" style="margin-top:12px;">
+          <button class="chip-btn active" onclick="switchPEDView('DEMAND')" id="pedDemandBtn">Demand Shift</button>
+          <button class="chip-btn" onclick="switchPEDView('SUPPLY')" id="pedSupplyBtn">Supply Shift</button>
+        </div>
+        <h3 style="margin-top:18px;">PED, Revenue and Market Shifts</h3>
         <canvas id="pedGraph" width="620" height="420"></canvas>
       </div>
 
@@ -402,7 +415,10 @@
         <div id="xedControls"></div>
         <div class="result-panel" id="xedResults"></div>
         <div class="interpretation" id="xedInterpretation"></div>
-        <h3 style="margin-top:18px;">XED and Demand Shift</h3>
+        <div class="button-row" style="margin-top:12px;">
+          <button class="chip-btn active" onclick="switchXEDView('DEMAND')" id="xedDemandBtn">Demand Shift</button>
+        </div>
+        <h3 style="margin-top:18px;">XED, Revenue and Market Shifts</h3>
         <canvas id="xedGraph" width="620" height="420"></canvas>
       </div>
     </section>
@@ -448,6 +464,8 @@
 
   <script>
     let currentQuestion = 'A';
+    let pedView = 'DEMAND';
+    let xedView = 'DEMAND'; // XED only uses demand shifts
     let essayMode = 'A';
 
     const state = {
@@ -465,15 +483,17 @@
     function switchQuestion(question) {
       currentQuestion = question;
 
-      document.getElementById('btnQuestionA').classList.remove('active');
-      document.getElementById('btnQuestionB').classList.remove('active');
+      document.getElementById('questionBoxA').classList.remove('active-question');
+      document.getElementById('questionBoxB').classList.remove('active-question');
 
       if (question === 'A') {
-        document.getElementById('btnQuestionA').classList.add('active');
+        document.getElementById('questionBoxA').classList.add('active-question');
+        essayMode = 'A';
       }
 
       if (question === 'B') {
-        document.getElementById('btnQuestionB').classList.add('active');
+        document.getElementById('questionBoxB').classList.add('active-question');
+        essayMode = 'B';
       }
 
       const section = document.getElementById('interactiveSection');
@@ -494,6 +514,21 @@
         xedCard.querySelector('h2').textContent = 'Revenue of related goods';
       }
 
+      render();
+    }
+
+    function switchPEDView(view) {
+      pedView = view;
+      document.getElementById('pedDemandBtn').classList.remove('active');
+      document.getElementById('pedSupplyBtn').classList.remove('active');
+      if (view === 'DEMAND') document.getElementById('pedDemandBtn').classList.add('active');
+      if (view === 'SUPPLY') document.getElementById('pedSupplyBtn').classList.add('active');
+      render();
+    }
+
+    function switchXEDView(view) {
+      xedView = 'DEMAND';
+      document.getElementById('xedDemandBtn').classList.add('active');
       render();
     }
 
@@ -613,8 +648,8 @@
           ? 'These goods are close complements, so demand for the related good falls significantly when fewer jeans are bought.'
           : 'These goods are weak complements, so demand for the related good falls slightly when fewer jeans are bought.';
 
-      drawPEDGraphCombined(oldTR, newTR);
-      drawXEDGraphCombined(xedValue, xed.qAChange);
+      drawPEDGraphCombined(oldTR, newTR, pedView);
+      drawXEDGraphCombined(xedValue, xed.qAChange, xedView);
 
       setText('leftInfoTitle', 'Key PED and XED points');
       setList('leftInfo', [
@@ -628,10 +663,14 @@
       setText('rightInfoTitle', 'Evaluation');
       document.getElementById('rightTable').innerHTML = '<tr><th>Concept</th><th>Likely outcome</th></tr><tr><td>Elastic PED</td><td>Own-brand revenue falls</td></tr><tr><td>Inelastic PED</td><td>Own-brand revenue rises</td></tr><tr><td>Positive XED</td><td>Substitute brands gain revenue</td></tr><tr><td>Negative XED</td><td>Complementary goods lose revenue</td></tr>';
 
-      setText('liveParagraph', `A rise in the price of jeans affects the original retailer through PED and affects related-goods retailers through XED. If demand for the jeans brand is elastic, the original retailer loses revenue. At the same time, substitute brands gain demand because XED is positive, while complementary goods lose demand because XED is negative.`);
+      if (currentQuestion === 'A') {
+        setText('liveParagraph', `For part (a), PED is shown as a movement along the demand curve because the price of the jeans brand itself changes. The app can also show supply shifts for PED, where a decrease in supply shifts the supply curve leftwards, increasing price and decreasing quantity. XED is shown only through demand shifts because changes in the price of related goods affect demand for substitutes or complements.`);
+      } else {
+        setText('liveParagraph', `For part (b), a rise in the price of one jeans brand changes the revenue of that brand through PED. It also affects retailers of related goods through XED: demand for substitute brands shifts right, while demand for complementary goods shifts left. Hence, revenue changes depend on both movement along the demand curve and demand shifts.`);
+      }
     }
 
-    function drawPEDGraphCombined(oldTR, newTR) {
+    function drawPEDGraphCombined(oldTR, newTR, viewMode) {
       const canvas = document.getElementById('pedGraph');
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
@@ -643,52 +682,77 @@
       const pOld = s.originalPrice;
       const qOld = s.originalQuantity;
       const pNew = pOld * (1 + s.priceChange / 100);
-      const qNew = Math.max(5, qOld * (1 + s.qdChange / 100));
 
+      // Demand shift: both P and Q rise because demand shifts right along a given supply curve.
+      // Supply shift: P rises but Q falls because supply decreases along a given demand curve.
+      const qNew = viewMode === 'DEMAND'
+        ? qOld * (1 + Math.abs(s.qdChange) / 100)
+        : Math.max(5, qOld * (1 + s.qdChange / 100));
+
+      const graphOldTR = pOld * qOld;
+      const graphNewTR = pNew * qNew;
       const oldPoint = mapPoint(qOld, pOld, w, h);
       const newPoint = mapPoint(qNew, pNew, w, h);
       const baseY = h - 60;
       const axisX = 70;
 
-      // Revenue rectangles: old TR = P1 x Q1, new TR = P2 x Q2.
-      ctx.globalAlpha = 0.26;
+      ctx.globalAlpha = 0.24;
       ctx.fillStyle = '#93c5fd';
       ctx.fillRect(axisX, oldPoint.y, oldPoint.x - axisX, baseY - oldPoint.y);
-      ctx.fillStyle = newTR >= oldTR ? '#86efac' : '#fca5a5';
+      ctx.fillStyle = graphNewTR >= graphOldTR ? '#86efac' : '#fca5a5';
       ctx.fillRect(axisX, newPoint.y, newPoint.x - axisX, baseY - newPoint.y);
       ctx.globalAlpha = 1;
 
-      // Draw one demand curve that passes exactly through both old and new points.
-      const x1 = Math.min(oldPoint.x, newPoint.x) - 130;
-      const x2 = Math.max(oldPoint.x, newPoint.x) + 160;
-      const slope = (newPoint.y - oldPoint.y) / (newPoint.x - oldPoint.x);
-      const y1 = oldPoint.y + slope * (x1 - oldPoint.x);
-      const y2 = oldPoint.y + slope * (x2 - oldPoint.x);
-      drawLine(ctx, x1, y1, x2, y2, '#2563eb', 'D');
+      if (viewMode === 'DEMAND') {
+        // One upward-sloping supply curve intersects both demand curves at the equilibria.
+        const supplySlope = (newPoint.y - oldPoint.y) / (newPoint.x - oldPoint.x);
+        const sx1 = oldPoint.x - 110;
+        const sx2 = newPoint.x + 110;
+        const sy1 = oldPoint.y + supplySlope * (sx1 - oldPoint.x);
+        const sy2 = oldPoint.y + supplySlope * (sx2 - oldPoint.x);
+        drawLine(ctx, sx1, sy1, sx2, sy2, '#16a34a', 'S');
+
+        const dSlope = 0.7;
+        drawLine(ctx, oldPoint.x - 170, oldPoint.y - dSlope * 170, oldPoint.x + 170, oldPoint.y + dSlope * 170, '#2563eb', 'D₀');
+        drawLine(ctx, newPoint.x - 170, newPoint.y - dSlope * 170, newPoint.x + 170, newPoint.y + dSlope * 170, '#dc2626', 'D₁');
+        drawArrow(ctx, oldPoint.x + 35, oldPoint.y - 95, newPoint.x + 35, newPoint.y - 95, '#dc2626', 'Demand shifts right');
+      } else {
+        // One downward-sloping demand curve intersects both supply curves.
+        const dSlope = (newPoint.y - oldPoint.y) / (newPoint.x - oldPoint.x);
+        const dx1 = Math.min(oldPoint.x, newPoint.x) - 130;
+        const dx2 = Math.max(oldPoint.x, newPoint.x) + 160;
+        const dy1 = oldPoint.y + dSlope * (dx1 - oldPoint.x);
+        const dy2 = oldPoint.y + dSlope * (dx2 - oldPoint.x);
+        drawLine(ctx, dx1, dy1, dx2, dy2, '#2563eb', 'D');
+
+        const sSlope = -1.05;
+        drawLine(ctx, oldPoint.x - 110, oldPoint.y - sSlope * 110, oldPoint.x + 110, oldPoint.y + sSlope * 110, '#16a34a', 'S₀');
+        drawLine(ctx, newPoint.x - 110, newPoint.y - sSlope * 110, newPoint.x + 110, newPoint.y + sSlope * 110, '#dc2626', 'S₁');
+        drawArrow(ctx, oldPoint.x + 90, oldPoint.y - 105, newPoint.x + 90, newPoint.y - 105, '#dc2626', 'Supply shifts left');
+      }
 
       drawGuide(ctx, oldPoint, w, h, 'P₁', 'Q₁');
       drawGuide(ctx, newPoint, w, h, 'P₂', 'Q₂');
       drawDot(ctx, oldPoint.x, oldPoint.y, 'A old');
       drawDot(ctx, newPoint.x, newPoint.y, 'B new');
 
-      // Price change arrow: price rises from P₁ to P₂.
       drawArrow(ctx, axisX - 28, oldPoint.y, axisX - 28, newPoint.y, '#dc2626', 'Price rises');
 
-      // Movement arrow sits exactly on the demand curve from A old to B new.
-      drawArrow(ctx, oldPoint.x, oldPoint.y, newPoint.x, newPoint.y, '#dc2626', 'P↑, Qd↓');
-
-      // Quantity change arrow: quantity falls from Q₁ to Q₂, so arrow points left.
-      drawArrow(ctx, oldPoint.x, baseY + 28, newPoint.x, baseY + 28, '#dc2626', 'Quantity falls');
+      if (viewMode === 'DEMAND') {
+        drawArrow(ctx, oldPoint.x, baseY + 28, newPoint.x, baseY + 28, '#16a34a', 'Quantity rises');
+      } else {
+        drawArrow(ctx, oldPoint.x, baseY + 28, newPoint.x, baseY + 28, '#dc2626', 'Quantity falls');
+      }
 
       ctx.fillStyle = '#1e3a8a';
       ctx.font = 'bold 13px Arial';
-      ctx.fillText('Old TR = P₁ × Q₁ = $' + oldTR.toFixed(0), axisX + 18, oldPoint.y + 28);
-      ctx.fillStyle = newTR >= oldTR ? '#166534' : '#991b1b';
-      ctx.fillText('New TR = P₂ × Q₂ = $' + newTR.toFixed(0), axisX + 18, newPoint.y + 28);
-      ctx.fillText(newTR >= oldTR ? 'Revenue rises' : 'Revenue falls', 390, 390);
+      ctx.fillText('Old TR = P₁ × Q₁ = $' + graphOldTR.toFixed(0), axisX + 18, oldPoint.y + 28);
+      ctx.fillStyle = graphNewTR >= graphOldTR ? '#166534' : '#991b1b';
+      ctx.fillText('New TR = P₂ × Q₂ = $' + graphNewTR.toFixed(0), axisX + 18, newPoint.y + 28);
+      ctx.fillText(graphNewTR >= graphOldTR ? 'Revenue rises' : 'Revenue falls', 390, 390);
     }
 
-    function drawXEDGraphCombined(xedValue, demandShift) {
+    function drawXEDGraphCombined(xedValue, demandShift, viewMode) {
       const canvas = document.getElementById('xedGraph');
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
@@ -696,49 +760,67 @@
 
       drawAxes(ctx, w, h, 'Price of related good ($)', 'Quantity of related good');
 
-      const price = 80;
+      const oldPrice = 80;
       const oldQuantity = 100;
-      const newQuantity = Math.max(10, oldQuantity * (1 + demandShift / 100));
-      const oldTR = price * oldQuantity;
-      const newTR = price * newQuantity;
 
-      const oldPoint = mapPoint(oldQuantity, price, w, h);
-      const newPoint = mapPoint(newQuantity, price, w, h);
+      // XED causes demand for the related good to shift.
+      // With an upward-sloping supply curve, the new equilibrium changes both price and quantity.
+      const newQuantity = Math.max(10, oldQuantity * (1 + demandShift / 100));
+      const newPrice = Math.max(10, oldPrice * (1 + demandShift / 200));
+
+      const oldTR = oldPrice * oldQuantity;
+      const newTR = newPrice * newQuantity;
+
+      const oldPoint = mapPoint(oldQuantity, oldPrice, w, h);
+      const newPoint = mapPoint(newQuantity, newPrice, w, h);
       const baseY = h - 60;
       const axisX = 70;
-      const shift = newPoint.x - oldPoint.x;
 
-      // Revenue rectangles at the same price. Only Q changes.
-      ctx.globalAlpha = 0.26;
+      // Revenue rectangles: old TR = P1 x Q1, new TR = P2 x Q2.
+      ctx.globalAlpha = 0.24;
       ctx.fillStyle = '#93c5fd';
       ctx.fillRect(axisX, oldPoint.y, oldPoint.x - axisX, baseY - oldPoint.y);
       ctx.fillStyle = newTR >= oldTR ? '#86efac' : '#fca5a5';
       ctx.fillRect(axisX, newPoint.y, newPoint.x - axisX, baseY - newPoint.y);
       ctx.globalAlpha = 1;
 
-      // Demand curves are parallel. D0 passes through A; D1 passes through B.
-      const dx = 360;
-      const dy = 220;
-      drawLine(ctx, oldPoint.x - 180, oldPoint.y - 110, oldPoint.x + 180, oldPoint.y + 110, '#94a3b8', 'D₀');
-      drawLine(ctx, newPoint.x - 180, newPoint.y - 110, newPoint.x + 180, newPoint.y + 110, xedValue > 0 ? '#16a34a' : '#dc2626', 'D₁');
+      // Supply curve intersects both equilibrium points.
+      const supplySlope = (newPoint.y - oldPoint.y) / (newPoint.x - oldPoint.x || 1);
+      const sx1 = Math.min(oldPoint.x, newPoint.x) - 110;
+      const sx2 = Math.max(oldPoint.x, newPoint.x) + 110;
+      const sy1 = oldPoint.y + supplySlope * (sx1 - oldPoint.x);
+      const sy2 = oldPoint.y + supplySlope * (sx2 - oldPoint.x);
+      drawLine(ctx, sx1, sy1, sx2, sy2, '#111827', 'S');
 
-      drawGuide(ctx, oldPoint, w, h, 'P', 'Q₁');
-      drawGuide(ctx, newPoint, w, h, 'P', 'Q₂');
+      // Demand curves are parallel. D0 passes through A; D1 passes through B.
+      const dSlope = 0.72;
+      drawLine(ctx, oldPoint.x - 170, oldPoint.y - dSlope * 170, oldPoint.x + 170, oldPoint.y + dSlope * 170, '#94a3b8', 'D₀');
+      drawLine(ctx, newPoint.x - 170, newPoint.y - dSlope * 170, newPoint.x + 170, newPoint.y + dSlope * 170, xedValue > 0 ? '#16a34a' : '#dc2626', 'D₁');
+
+      drawGuide(ctx, oldPoint, w, h, 'P₁', 'Q₁');
+      drawGuide(ctx, newPoint, w, h, 'P₂', 'Q₂');
       drawDot(ctx, oldPoint.x, oldPoint.y, 'A old');
       drawDot(ctx, newPoint.x, newPoint.y, 'B new');
 
-      // Demand shift arrow is horizontal and aligned to the common price level.
-      drawArrow(ctx, oldPoint.x, oldPoint.y - 24, newPoint.x, newPoint.y - 24, xedValue > 0 ? '#16a34a' : '#dc2626', xedValue > 0 ? 'Demand ↑' : 'Demand ↓');
+      drawArrow(
+        ctx,
+        oldPoint.x + 35,
+        oldPoint.y - 80,
+        newPoint.x + 35,
+        newPoint.y - 80,
+        xedValue > 0 ? '#16a34a' : '#dc2626',
+        xedValue > 0 ? 'Demand shifts right' : 'Demand shifts left'
+      );
 
-      // Quantity change arrow along the x-axis between Q1 and Q2.
+      drawArrow(ctx, axisX - 28, oldPoint.y, axisX - 28, newPoint.y, xedValue > 0 ? '#16a34a' : '#dc2626', xedValue > 0 ? 'Price rises' : 'Price falls');
       drawArrow(ctx, oldPoint.x, baseY + 28, newPoint.x, baseY + 28, xedValue > 0 ? '#16a34a' : '#dc2626', xedValue > 0 ? 'Quantity rises' : 'Quantity falls');
 
       ctx.fillStyle = '#1e3a8a';
       ctx.font = 'bold 13px Arial';
-      ctx.fillText('Old TR = P × Q₁ = $' + oldTR.toFixed(0), axisX + 18, oldPoint.y + 28);
+      ctx.fillText('Old TR = P₁ × Q₁ = $' + oldTR.toFixed(0), axisX + 18, oldPoint.y + 28);
       ctx.fillStyle = newTR >= oldTR ? '#166534' : '#991b1b';
-      ctx.fillText('New TR = P × Q₂ = $' + newTR.toFixed(0), axisX + 18, newPoint.y + 48);
-      ctx.fillText(newTR >= oldTR ? 'Revenue rises: Q increases at same price' : 'Revenue falls: Q decreases at same price', 85, 392);
+      ctx.fillText('New TR = P₂ × Q₂ = $' + newTR.toFixed(0), axisX + 18, newPoint.y + 28);
+      ctx.fillText(newTR >= oldTR ? 'Revenue rises' : 'Revenue falls', 390, 390);
     }
 
     function renderXED() {
